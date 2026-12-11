@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLIFFE — Basalt Promontory & Coastal Observatory</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for procedural wind & surf ambience -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (editorial serif), Inter (clean UI), JetBrains Mono (telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070a0d',
+            basalt: '#0e1318',
+            slatecliff: '#171f27',
+            mist: '#94a3b8',
+            foam: '#e2e8f0',
+            kelp: '#2dd4bf',
+            amberlight: '#f59e0b',
+          },
+          backgroundImage: {
+            'cliff-vignette':
+              'radial-gradient(circle at 50% 35%, rgba(15, 23, 42, 0.25) 0%, rgba(7, 10, 13, 0.88) 78%, rgba(7, 10, 13, 0.99) 100%)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom subtle grain & smooth scroll reveal animations */
+    :root {
+      --scroll-progress: 0;
+    }
+
+    body {
+      background-color: #070a0d;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Subtle atmospheric film grain overlay */
+    .film-grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.8) 0.65px, transparent 0.65px);
+      background-size: 3px 3px;
+    }
+
+    /* Scroll reveal states */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Slow drifting fog layer */
+    @keyframes driftSlow {
+      0% {
+        transform: translate3d(-2%, 0, 0);
+      }
+      50% {
+        transform: translate3d(2%, -1.5%, 0);
+      }
+      100% {
+        transform: translate3d(-2%, 0, 0);
+      }
+    }
+
+    .animate-fog {
+      animation: driftSlow 18s ease-in-out infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070a0d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-teal-400/20 selection:text-teal-200">
+  <!-- Subtle atmospheric grain -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Top Scroll Progress Hairline -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-[2px] bg-white/5 pointer-events-none">
+    <div
+      id="scroll-bar"
+      class="h-full bg-gradient-to-r from-teal-400/80 via-sky-300/80 to-amber-300/80 w-0 transition-[width] duration-100"
+    ></div>
+  </div>
+
+  <!-- Floating Navigation Bar -->
+  <header class="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-5xl rounded-2xl border border-white/10 bg-obsidian/75 backdrop-blur-xl shadow-2xl">
+    <div class="flex items-center justify-between px-4 sm:px-6 py-3">
+      <!-- Brand Wordmark -->
+      <a href="#overlook" class="flex items-center gap-3 group rounded-xl focus:outline-none">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-teal-400/30 bg-teal-400/10 text-teal-300 font-mono text-xs group-hover:border-teal-300/60 transition">
+          118m
+        </span>
+        <div>
+          <span class="font-serif text-lg sm:text-xl tracking-[0.22em] font-semibold text-white block leading-none">
+            CLIFFE
+          </span>
+          <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400 hidden sm:block mt-0.5">
+            North Basalt Headland
+          </span>
+        </div>
+      </a>
+
+      <!-- Center Nav Links (Desktop) -->
+      <nav aria-label="Primary sections" class="hidden md:flex items-center gap-1">
+        <a href="#overlook" class="px-3.5 py-2 rounded-xl text-xs font-medium tracking-wide text-slate-300 hover:text-white hover:bg-white/5 transition">
+          Overlook
+        </a>
+        <a href="#telemetry" class="px-3.5 py-2 rounded-xl text-xs font-medium tracking-wide text-slate-300 hover:text-white hover:bg-white/5 transition">
+          Telemetry
+        </a>
+        <a href="#gallery" class="px-3.5 py-2 rounded-xl text-xs font-medium tracking-wide text-slate-300 hover:text-white hover:bg-white/5 transition">
+          Film Reel
+        </a>
+        <a href="#notes" class="px-3.5 py-2 rounded-xl text-xs font-medium tracking-wide text-slate-300 hover:text-white hover:bg-white/5 transition">
+          Visitor Notes
+        </a>
+      </nav>
+
+      <!-- Ambient Sound Toggle Button -->
+      <div class="flex items-center gap-2">
+        <button
+          id="audio-toggle"
+          type="button"
+          aria-pressed="false"
+          class="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 active:scale-[0.99] px-3.5 py-2 text-xs font-medium text-slate-100 transition cursor-pointer"
+        >
+          <span id="audio-indicator" class="h-2 w-2 rounded-full bg-slate-500 transition-colors"></span>
+          <span id="audio-label">Wind &amp; Surf: Off</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Bar -->
+    <div class="flex md:hidden items-center justify-around border-t border-white/10 px-2 py-1.5 text-[11px] text-slate-300">
+      <a href="#overlook" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5">Overlook</a>
+      <a href="#telemetry" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5">Telemetry</a>
+      <a href="#gallery" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5">Gallery</a>
+      <a href="#notes" class="px-2.5 py-1.5 rounded-lg hover:bg-white/5">Notes</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: CLIFF OVERLOOK (HERO)                                      -->
+    <!-- ===================================================================== -->
+    <section
+      id="overlook"
+      class="relative min-h-screen flex items-end justify-start overflow-hidden pt-28 pb-14 sm:pb-20 px-5 sm:px-10 lg:px-16"
+    >
+      <!-- Parallax Atmospheric Cliff Background -->
+      <div
+        id="hero-parallax"
+        class="absolute inset-0 -z-20 scale-105 will-change-transform transition-transform duration-150 ease-out"
+      >
+        <img
+          src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=85"
+          alt="Moody coastal cliff overlooking dark ocean waves and mist"
+          onerror="this.onerror=null;this.src='https://placehold.co/1920x1080/0e1318/94a3b8?text=CLIFFE+COASTAL+OVERLOOK';"
+          class="h-full w-full object-cover object-center brightness-[0.58] contrast-[1.08]"
+        />
+      </div>
+
+      <!-- Layered Depth Overlays -->
+      <div class="absolute inset-0 -z-10 bg-cliff-vignette"></div>
+      <div
+        class="absolute inset-x-0 bottom-0 h-2/3 -z-10 opacity-40 animate-fog pointer-events-none"
+        style="background: radial-gradient(ellipse at 30% 85%, rgba(148, 163, 184, 0.22), transparent 65%);"
+      ></div>
+
+      <!-- Hero Editorial Content -->
+      <div class="relative z-10 max-w-4xl w-full">
+        <div class="inline-flex flex-wrap items-center gap-2.5 rounded-2xl border border-white/15 bg-obsidian/65 backdrop-blur-md px-4 py-2 mb-6">
+          <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-teal-300">
+            54°18′N 008°36′W
+          </span>
+          <span class="text-white/25">•</span>
+          <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-300">
+            Elevation 118m Above Mean Low Water
+          </span>
+        </div>
+
+        <h1 class="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal tracking-tight text-white leading-[0.98] drop-shadow-sm">
+          Where sheer basalt meets the open <span class="italic text-teal-200/90">Atlantic</span>.
+        </h1>
+
+        <p class="mt-6 max-w-2xl text-base sm:text-lg text-slate-200/90 font-light leading-relaxed">
+          Suspended above cold Atlantic swells, Cliffe records shifting barometric fronts, salt-laden gale gusts, and quiet horizons carved over millennia.
+        </p>
+
+        <!-- Action Row -->
+        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+          <a
+            href="#telemetry"
+            class="inline-flex items-center gap-2 rounded-2xl bg-teal-400 hover:bg-teal-300 text-obsidian font-medium text-sm px-6 py-3.5 transition shadow-lg shadow-teal-500/15"
+          >
+            <span>Inspect Live Telemetry</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a
+            href="#gallery"
+            class="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 hover:bg-white/15 backdrop-blur-md text-white font-medium text-sm px-6 py-3.5 transition"
+          >
+            <span>Enter Film Reel</span>
+          </a>
+        </div>
+
+        <!-- Subtle Overlook Status Strip -->
+        <div class="mt-10 pt-6 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
+          <div>
+            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Point</p>
+            <p class="text-sm font-medium text-white mt-0.5">Kestrel Ledge</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Rock Strata</p>
+            <p class="text-sm font-medium text-white mt-0.5">Columnar Basalt</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Light Regime</p>
+            <p class="text-sm font-medium text-white mt-0.5">Maritime Twi-Mist</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Soundscape</p>
+            <p id="hero-sound-status" class="text-sm font-medium text-teal-300 mt-0.5">Standby (Click Top Right)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: TIDE & WEATHER TELEMETRY                                   -->
+    <!-- ===================================================================== -->
+    <section id="telemetry" class="py-24 sm:py-32 px-5 sm:px-10 lg:px-16 max-w-6xl mx-auto">
+      <div class="reveal-item flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-teal-300 mb-3">
+            01 // Atmospheric &amp; Marine Station
+          </p>
+          <h2 class="font-serif text-4xl sm:text-6xl text-white font-normal tracking-tight">
+            Tide &amp; Weather Telemetry
+          </h2>
+          <p class="mt-3 max-w-xl text-slate-400 text-sm sm:text-base leading-relaxed">
+            Compare seasonal regimes across the headland or step through real-time simulated readings from the cliffside anemometer and tide gauge.
+          </p>
+        </div>
+
+        <!-- Condition Preset Switcher -->
+        <div class="inline-flex flex-wrap rounded-2xl border border-white/10 bg-basalt p-1.5 gap-1 self-start lg:self-auto" role="group" aria-label="Weather condition presets">
+          <button
+            type="button"
+            data-preset="squall"
+            class="preset-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-teal-400 text-obsidian transition cursor-pointer"
+          >
+            Atlantic Squall
+          </button>
+          <button
+            type="button"
+            data-preset="calm"
+            class="preset-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer"
+          >
+            Glass Calm
+          </button>
+          <button
+            type="button"
+            data-preset="dusk"
+            class="preset-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer"
+          >
+            Amber Dusk
+          </button>
+        </div>
+      </div>
+
+      <!-- Telemetry Cards Grid -->
+      <div class="reveal-item grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Wind Card -->
+        <div class="rounded-3xl border border-white/10 bg-basalt/90 p-6 hover:border-teal-400/30 transition">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>WIND GUSTS</span>
+            <span id="wind-dir" class="text-teal-300">WNW</span>
+          </div>
+          <div class="mt-4 flex items-baseline gap-2">
+            <span id="wind-val" class="font-mono text-4xl font-medium text-white">46</span>
+            <span class="font-mono text-sm text-slate-400">km/h</span>
+          </div>
+          <p id="wind-desc" class="mt-3 text-xs text-slate-400 leading-relaxed">
+            Strong salt spray lifting along the upper scree ridge.
+          </p>
+        </div>
+
+        <!-- Swell Card -->
+        <div class="rounded-3xl border border-white/10 bg-basalt/90 p-6 hover:border-teal-400/30 transition">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>OPEN SWELL</span>
+            <span id="swell-period" class="text-sky-300">14s</span>
+          </div>
+          <div class="mt-4 flex items-baseline gap-2">
+            <span id="swell-val" class="font-mono text-4xl font-medium text-white">3.8</span>
+            <span class="font-mono text-sm text-slate-400">m</span>
+          </div>
+          <p id="swell-desc" class="mt-3 text-xs text-slate-400 leading-relaxed">
+            Long-period groundswell breaking into white foam below.
+          </p>
+        </div>
+
+        <!-- Tide State Card -->
+        <div class="rounded-3xl border border-white/10 bg-basalt/90 p-6 hover:border-teal-400/30 transition">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>TIDE LEVEL</span>
+            <span id="tide-trend" class="text-amber-300">RISING</span>
+          </div>
+          <div class="mt-4 flex items-baseline gap-2">
+            <span id="tide-val" class="font-mono text-4xl font-medium text-white">+2.4</span>
+            <span class="font-mono text-sm text-slate-400">m CD</span>
+          </div>
+          <p id="tide-desc" class="mt-3 text-xs text-slate-400 leading-relaxed">
+            Next high water peak at 23:42 local maritime time.
+          </p>
+        </div>
+
+        <!-- Barometer & Visibility Card -->
+        <div class="rounded-3xl border border-white/10 bg-basalt/90 p-6 hover:border-teal-400/30 transition">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>PRESSURE &amp; VIS</span>
+            <span id="vis-val" class="text-emerald-300">9.4 km</span>
+          </div>
+          <div class="mt-4 flex items-baseline gap-2">
+            <span id="baro-val" class="font-mono text-4xl font-medium text-white">1004</span>
+            <span class="font-mono text-sm text-slate-400">hPa</span>
+          </div>
+          <p id="baro-desc" class="mt-3 text-xs text-slate-400 leading-relaxed">
+            Air temp 9°C • Sea surface 11°C • Low cloud ceiling.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Tide Curve Visualizer (SVG) -->
+      <div class="reveal-item mt-6 rounded-3xl border border-white/10 bg-basalt/80 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+          <div>
+            <h3 class="font-serif text-2xl text-white">24-Hour Tidal Harmonic Cycle</h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Hover or tap points along the curve to inspect tidal height at different hours.
+            </p>
+          </div>
+          <span id="tide-readout" class="font-mono text-xs px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-teal-300 self-start sm:self-auto">
+            18:00 • +2.4m (Flooding)
+          </span>
+        </div>
+
+        <div class="w-full overflow-hidden">
+          <svg id="tide-svg" viewBox="0 0 800 180" class="w-full h-40 sm:h-48 overflow-visible" role="img" aria-label="24-hour tide height wave chart">
+            <defs>
+              <linearGradient id="tideAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <!-- Horizontal reference lines -->
+            <line x1="0" y1="35" x2="800" y2="35" stroke="rgba(255,255,255,0.07)" stroke-dasharray="4 4" />
+            <line x1="0" y1="90" x2="800" y2="90" stroke="rgba(255,255,255,0.1)" />
+            <line x1="0" y1="145" x2="800" y2="145" stroke="rgba(255,255,255,0.07)" stroke-dasharray="4 4" />
+
+            <!-- Area and line populated via JS -->
+            <path id="tide-area" fill="url(#tideAreaGrad)" d="" />
+            <path id="tide-line" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" d="" />
+            <circle id="tide-marker" cx="600" cy="52" r="6" fill="#070a0d" stroke="#2dd4bf" stroke-width="2.5" />
+          </svg>
+        </div>
+
+        <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-2">
+          <span>00:00</span>
+          <span>06:00</span>
+          <span>12:00</span>
+          <span>18:00</span>
+          <span>24:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: FILM REEL / COASTAL GALLERY                                -->
+    <!-- ===================================================================== -->
+    <section id="gallery" class="py-24 sm:py-32 px-5 sm:px-10 lg:px-16 max-w-6xl mx-auto border-t border-white/10">
+      <div class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-teal-300 mb-3">
+            02 // Archival Frames &amp; Field Notes
+          </p>
+          <h2 class="font-serif text-4xl sm:text-6xl text-white font-normal tracking-tight">
+            Film Reel &amp; Gallery
+          </h2>
+          <p class="mt-3 max-w-xl text-slate-400 text-sm sm:text-base leading-relaxed">
+            Select any frame to open the full widescreen study viewer with lens notes, timecode, and frame-by-frame navigation.
+          </p>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-basalt p-1.5 self-start md:self-auto" role="tablist" aria-label="Gallery categories">
+          <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-obsidian transition cursor-pointer">
+            All Frames
+          </button>
+          <button type="button" data-filter="cliffs" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer">
+            Basalt Faces
+          </button>
+          <button type="button" data-filter="sea" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer">
+            Tide &amp; Surf
+          </button>
+          <button type="button" data-filter="horizon" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer">
+            Fog &amp; Light
+          </button>
+        </div>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div id="gallery-grid" class="reveal-item grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated cleanly via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: VISITOR NOTES (HEADLAND LOGBOOK)                            -->
+    <!-- ===================================================================== -->
+    <section id="notes" class="py-24 sm:py-32 px-5 sm:px-10 lg:px-16 max-w-6xl mx-auto border-t border-white/10">
+      <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Left Column: Form -->
+        <div class="lg:col-span-5 rounded-3xl border border-white/10 bg-basalt/90 p-6 sm:p-8">
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-teal-300 mb-2">
+            03 // Headland Logbook
+          </p>
+          <h2 class="font-serif text-3xl sm:text-4xl text-white font-normal">
+            Leave a Visitor Note
+          </h2>
+          <p class="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Record what you noticed on the cliff edge—a seabird flight path, a sudden fog bank, or a quiet moment at dusk. Stored locally in your browser.
+          </p>
+
+          <form id="note-form" class="mt-6 space-y-4">
+            <div>
+              <label for="visitor-name" class="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5">
+                Observer Name
+              </label>
+              <input
+                id="visitor-name"
+                type="text"
+                maxlength="40"
+                required
+                placeholder="e.g., Rowan C."
+                class="w-full rounded-2xl border border-white/15 bg-obsidian/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400 transition"
+              />
+            </div>
+
+            <div>
+              <label for="visitor-mood" class="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5">
+                Atmosphere Tag
+              </label>
+              <select
+                id="visitor-mood"
+                class="w-full rounded-2xl border border-white/15 bg-obsidian/80 px-4 py-3 text-sm text-white focus:outline-none focus:border-teal-400 transition"
+              >
+                <option value="Salt Wind">Salt Wind</option>
+                <option value="Sea Fog">Sea Fog</option>
+                <option value="Golden Hour">Golden Hour</option>
+                <option value="Heavy Swell">Heavy Swell</option>
+                <option value="Stillness">Stillness</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="visitor-message" class="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5">
+                Field Note
+              </label>
+              <textarea
+                id="visitor-message"
+                rows="4"
+                maxlength="240"
+                required
+                placeholder="Write a brief observation from the overlook..."
+                class="w-full rounded-2xl border border-white/15 bg-obsidian/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400 transition resize-none"
+              ></textarea>
+              <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-1">
+                <span>Max 240 characters</span>
+                <span id="char-count">0 / 240</span>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full rounded-2xl bg-teal-400 hover:bg-teal-300 text-obsidian font-medium text-sm py-3.5 px-5 transition cursor-pointer"
+            >
+              Pin Note to Logbook
+            </button>
+
+            <!-- Accessible inline status banner (never alert()) -->
+            <p id="form-feedback" role="status" class="text-xs text-teal-300 min-h-[1rem]"></p>
+          </form>
+        </div>
+
+        <!-- Right Column: Notes Feed -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <span class="font-mono text-xs uppercase tracking-wider text-slate-400">
+              Recent Entries (<span id="notes-count">0</span>)
+            </span>
+            <button
+              id="reset-notes-btn"
+              type="button"
+              class="text-xs font-mono text-slate-400 hover:text-white underline underline-offset-4 transition cursor-pointer"
+            >
+              Restore Sample Notes
+            </button>
+          </div>
+
+          <div id="notes-list" class="space-y-4">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-white/10 bg-obsidian py-10 px-5 sm:px-10 lg:px-16">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
+      <div>
+        <span class="font-serif text-base tracking-[0.2em] text-white mr-3">CLIFFE</span>
+        <span>Coastal Cliff Observatory &amp; Atmospheric Study</span>
+      </div>
+      <div class="font-mono text-[11px] text-slate-500">
+        Scroll smoothly • Toggle ambient wind audio • Click frames to inspect
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LIGHTBOX / FILM REEL MODAL                                            -->
+  <!-- ===================================================================== -->
+  <div
+    id="lightbox-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/90 backdrop-blur-xl p-4 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+  >
+    <div class="relative w-full max-w-4xl rounded-3xl border border-white/15 bg-basalt overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <span id="lightbox-code" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-teal-400/10 text-teal-300 border border-teal-400/20">
+            REEL 01
+          </span>
+          <h3 id="lightbox-title" class="font-serif text-xl sm:text-2xl text-white"></h3>
+        </div>
+        <button
+          id="lightbox-close"
+          type="button"
+          aria-label="Close frame viewer"
+          class="rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-xs font-mono text-slate-200 transition cursor-pointer"
+        >
+          ESC / CLOSE
+        </button>
+      </div>
+
+      <div class="relative bg-obsidian">
+        <img
+          id="lightbox-img"
+          src=""
+          alt=""
+          onerror="this.onerror=null;this.src='https://placehold.co/1200x700/0e1318/94a3b8?text=CLIFFE+FRAME';"
+          class="w-full max-h-[62vh] object-cover"
+        />
+      </div>
+
+      <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p id="lightbox-caption" class="text-sm text-slate-200 leading-relaxed"></p>
+          <p id="lightbox-meta" class="font-mono text-xs text-slate-400 mt-1.5"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="lightbox-prev"
+            type="button"
+            class="rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-xs font-medium text-white transition cursor-pointer"
+          >
+            ← Prev
+          </button>
+          <button
+            id="lightbox-next"
+            type="button"
+            class="rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-xs font-medium text-white transition cursor-pointer"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------------------------------------------------------------------
+      // 1. TELEMETRY DATA & PRESETS
+      // ---------------------------------------------------------------------
+      const TELEMETRY_PRESETS = {
+        squall: {
+          windVal: '46',
+          windDir: 'WNW',
+          windDesc: 'Strong salt spray lifting along the upper scree ridge.',
+          swellVal: '3.8',
+          swellPeriod: '14s',
+          swellDesc: 'Long-period groundswell breaking into white foam below.',
+          tideVal: '+2.4',
+          tideTrend: 'RISING',
+          tideDesc: 'Next high water peak at 23:42 local maritime time.',
+          baroVal: '1004',
+          visVal: '9.4 km',
+          baroDesc: 'Air temp 9°C • Sea surface 11°C • Low cloud ceiling.',
+          tideHeights: [1.1, 1.5, 2.2, 2.9, 3.3, 3.1, 2.3, 1.4, 0.7, 0.4, 0.8, 1.6, 2.4]
+        },
+        calm: {
+          windVal: '11',
+          windDir: 'SSE',
+          windDesc: 'Gentle thermal breeze brushing across coastal heather.',
+          swellVal: '1.1',
+          swellPeriod: '9s',
+          swellDesc: 'Soft rollers whispering against the lower basalt shelf.',
+          tideVal: '+1.3',
+          tideTrend: 'EBBING',
+          tideDesc: 'Slack water approaching near the sheltered cove.',
+          baroVal: '1023',
+          visVal: '28.0 km',
+          baroDesc: 'Air temp 15°C • Sea surface 13°C • Crisp horizon.',
+          tideHeights: [1.8, 2.4, 2.7, 2.4, 1.7, 1.0, 0.6, 0.7, 1.3, 2.1, 2.6, 2.3, 1.5]
+        },
+        dusk: {
+          windVal: '22',
+          windDir: 'W',
+          windDesc: 'Steady offshore evening draft carrying warm twilight air.',
+          swellVal: '2.2',
+          swellPeriod: '12s',
+          swellDesc: 'Copper-lit crests rolling cleanly toward the headland.',
+          tideVal: '+3.1',
+          tideTrend: 'HIGH PEAK',
+          tideDesc: 'Spring high tide grazing the lower sea caves.',
+          baroVal: '1016',
+          visVal: '18.5 km',
+          baroDesc: 'Air temp 13°C • Sea surface 12°C • Amber cloud band.',
+          tideHeights: [0.9, 1.4, 2.1, 2.8, 3.2, 3.4, 2.8, 1.9, 1.1, 0.6, 1.0, 1.9, 3.1]
+        }
+      };
+
+      let currentTideSeries = TELEMETRY_PRESETS.squall.tideHeights;
+
+      function applyTelemetryPreset(key) {
+        const data = TELEMETRY_PRESETS[key];
+        if (!data) return;
+
+        document.getElementById('wind-val').textContent = data.windVal;
+        document.getElementById('wind-dir').textContent = data.windDir;
+        document.getElementById('wind-desc').textContent = data.windDesc;
+
+        document.getElementById('swell-val').textContent = data.swellVal;
+        document.getElementById('swell-period').textContent = data.swellPeriod;
+        document.getElementById('swell-desc').textContent = data.swellDesc;
+
+        document.getElementById('tide-val').textContent = data.tideVal;
+        document.getElementById('tide-trend').textContent = data.tideTrend;
+        document.getElementById('tide-desc').textContent = data.tideDesc;
+
+        document.getElementById('baro-val').textContent = data.baroVal;
+        document.getElementById('vis-val').textContent = data.visVal;
+        document.getElementById('baro-desc').textContent = data.baroDesc;
+
+        currentTideSeries = data.tideHeights;
+        renderTideChart(currentTideSeries, 9);
+      }
+
+      function renderTideChart(heights, activeIndex) {
+        const lineEl = document.getElementById('tide-line');
+        const areaEl = document.getElementById('tide-area');
+        const markerEl = document.getElementById('tide-marker');
+        const readoutEl = document.getElementById('tide-readout');
+        if (!lineEl || !areaEl || !markerEl || !heights.length) return;
+
+        const width = 800;
+        const maxVal = 3.8;
+        const minVal = 0.0;
+
+        const points = heights.map((val, idx) => {
+          const x = (idx / (heights.length - 1)) * width;
+          const normalized = (val - minVal) / (maxVal - minVal);
+          const y = 152 - normalized * 120;
+          return { x, y, val, idx };
+        });
+
+        const pathD = points
+          .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+          .join(' ');
+
+        const areaD = `${pathD} L ${width} 170 L 0 170 Z`;
+
+        lineEl.setAttribute('d', pathD);
+        areaEl.setAttribute('d', areaD);
+
+        const clampedIdx = Math.max(0, Math.min(points.length - 1, activeIndex));
+        const activePt = points[clampedIdx];
+        markerEl.setAttribute('cx', activePt.x.toFixed(1));
+        markerEl.setAttribute('cy', activePt.y.toFixed(1));
+
+        const hour = Math.round((clampedIdx / (points.length - 1)) * 24);
+        const formattedHour = `${String(hour).padStart(2, '0')}:00`;
+        const prevVal = clampedIdx > 0 ? points[clampedIdx - 1].val : activePt.val;
+        const stateLabel =
+          activePt.val > prevVal + 0.08
+            ? 'Flooding'
+            : activePt.val < prevVal - 0.08
+            ? 'Ebbing'
+            : 'Turn';
+
+        if (readoutEl) {
+          readoutEl.textContent = `${formattedHour} • +${activePt.val.toFixed(1)}m (${stateLabel})`;
+        }
+      }
+
+      // Interactive scrubbing on Tide SVG
+      const tideSvg = document.getElementById('tide-svg');
+      if (tideSvg) {
+        const updateFromPointer = (clientX) => {
+          const rect = tideSvg.getBoundingClientRect();
+          if (!rect.width) return;
+          const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          const idx = Math.round(ratio * (currentTideSeries.length - 1));
+          renderTideChart(currentTideSeries, idx);
+        };
+
+        tideSvg.addEventListener('mousemove', (e) => updateFromPointer(e.clientX));
+        tideSvg.addEventListener(
+          'touchmove',
+          (e) => {
+            if (e.touches && e.touches[0]) {
+              updateFromPointer(e.touches[0].clientX);
+            }
+          },
+          { passive: true }
+        );
+      }
+
+      // Preset button clicks
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.preset-btn').forEach((b) => {
+            b.className =
+              'preset-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
+          });
+          btn.className =
+            'preset-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-teal-400 text-obsidian transition cursor-pointer';
+          applyTelemetryPreset(btn.dataset.preset);
+        });
+      });
+
+      // Initialize default telemetry
+      applyTelemetryPreset('squall');
+
+      // ---------------------------------------------------------------------
+      // 2. FILM REEL / GALLERY DATA & LIGHTBOX
+      // ---------------------------------------------------------------------
+      const GALLERY_FRAMES = [
+        {
+          id: 'frame-1',
+          code: 'REEL 01 // 00:14',
+          category: 'cliffs',
+          title: 'Fractured Basalt Columns',
+          caption: 'Vertical hexagonal rock faces darkened by sea spray after a midnight squall.',
+          meta: '35mm • f/5.6 • 1/250s • North Face',
+          image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'frame-2',
+          code: 'REEL 02 // 01:08',
+          category: 'sea',
+          title: 'Whitewater Beneath Kestrel Ledge',
+          caption: 'Cold Atlantic swell compressing into a narrow channel at the foot of the bluff.',
+          meta: '50mm • f/4.0 • 1/1000s • Lower Cove',
+          image: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'frame-3',
+          code: 'REEL 03 // 02:41',
+          category: 'horizon',
+          title: 'Advection Fog on the Ridge',
+          caption: 'Low marine stratus rolling inland as barometric pressure dips across the headland.',
+          meta: '28mm • f/8.0 • 1/60s • Beacon Path',
+          image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'frame-4',
+          code: 'REEL 04 // 03:19',
+          category: 'cliffs',
+          title: 'Weathered Overhang & Lichen',
+          caption: 'Golden-ochre crustose lichen clinging to wind-scoured granite and basalt.',
+          meta: '85mm • f/4.5 • 1/320s • East Scree',
+          image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'frame-5',
+          code: 'REEL 05 // 04:52',
+          category: 'sea',
+          title: 'Dark Swell at Blue Hour',
+          caption: 'Last slates of twilight fading into deep marine indigo along the outer reef.',
+          meta: '35mm • f/2.8 • 1/30s • Outer Shoal',
+          image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1400&q=80'
+        },
+        {
+          id: 'frame-6',
+          code: 'REEL 06 // 06:05',
+          category: 'horizon',
+          title: 'Break in the Storm Front',
+          caption: 'Brief pale light illuminating a ribbon of wet shoreline before the next rain band.',
+          meta: '24mm • f/7.1 • 1/125s • West Watch',
+          image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=80'
+        }
+      ];
+
+      let activeFilter = 'all';
+      let visibleFrames = [...GALLERY_FRAMES];
+      let lightboxIndex = 0;
+
+      const galleryGrid = document.getElementById('gallery-grid');
+
+      function renderGallery() {
+        if (!galleryGrid) return;
+        visibleFrames =
+          activeFilter === 'all'
+            ? [...GALLERY_FRAMES]
+            : GALLERY_FRAMES.filter((f) => f.category === activeFilter);
+
+        galleryGrid.innerHTML = visibleFrames
+          .map(
+            (frame, idx) => `
+          <article
+            tabindex="0"
+            role="button"
+            aria-label="Inspect frame: ${escapeHtml(frame.title)}"
+            data-idx="${idx}"
+            class="gallery-card group rounded-3xl border border-white/10 bg-basalt/90 overflow-hidden hover:border-teal-400/35 focus:outline-none focus:border-teal-400 transition cursor-pointer flex flex-col"
+          >
+            <div class="relative aspect-[16/10] overflow-hidden bg-obsidian">
+              <img
+                src="${frame.image}"
+                alt="${escapeHtml(frame.title)}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x500/0e1318/94a3b8?text=CLIFFE+FRAME';"
+                class="h-full w-full object-cover group-hover:scale-105 transition duration-700 ease-out brightness-[0.88] group-hover:brightness-100"
+              />
+              <span class="absolute top-3 left-3 font-mono text-[11px] px-2.5 py-1 rounded-lg bg-obsidian/75 backdrop-blur-md text-teal-200 border border-white/10">
+                ${escapeHtml(frame.code)}
+              </span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif text-2xl text-white group-hover:text-teal-200 transition">
+                  ${escapeHtml(frame.title)}
+                </h3>
+                <p class="mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  ${escapeHtml(frame.caption)}
+                </p>
+              </div>
+              <p class="mt-4 pt-3 border-t border-white/5 font-mono text-[11px] text-slate-500">
+                ${escapeHtml(frame.meta)}
+              </p>
+            </div>
+          </article>
+        `
+          )
+          .join('');
+
+        document.querySelectorAll('.gallery-card').forEach((card) => {
+          const openHandler = () => {
+            const idx = Number(card.dataset.idx);
+            openLightbox(idx);
+          };
+          card.addEventListener('click', openHandler);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openHandler();
+            }
+          });
+        });
+      }
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            b.className =
+              'filter-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
+          });
+          btn.className =
+            'filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-obsidian transition cursor-pointer';
+          renderGallery();
+        });
+      });
+
+      // Lightbox controls
+      const lightboxModal = document.getElementById('lightbox-modal');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxTitle = document.getElementById('lightbox-title');
+      const lightboxCode = document.getElementById('lightbox-code');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxMeta = document.getElementById('lightbox-meta');
+
+      function updateLightbox() {
+        const frame = visibleFrames[lightboxIndex];
+        if (!frame) return;
+        lightboxImg.src = frame.image;
+        lightboxImg.alt = frame.title;
+        lightboxTitle.textContent = frame.title;
+        lightboxCode.textContent = frame.code;
+        lightboxCaption.textContent = frame.caption;
+        lightboxMeta.textContent = frame.meta;
+      }
+
+      function openLightbox(idx) {
+        if (!visibleFrames.length) return;
+        lightboxIndex = (idx + visibleFrames.length) % visibleFrames.length;
+        updateLightbox();
+        lightboxModal.classList.remove('hidden');
+        lightboxModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightboxModal.classList.add('hidden');
+        lightboxModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
+      document.getElementById('lightbox-prev')?.addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex - 1 + visibleFrames.length) % visibleFrames.length;
+        updateLightbox();
+      });
+      document.getElementById('lightbox-next')?.addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex + 1) % visibleFrames.length;
+        updateLightbox();
+      });
+
+      lightboxModal?.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (lightboxModal && !lightboxModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') {
+            lightboxIndex = (lightboxIndex - 1 + visibleFrames.length) % visibleFrames.length;
+            updateLightbox();
+          }
+          if (e.key === 'ArrowRight') {
+            lightboxIndex = (lightboxIndex + 1) % visibleFrames.length;
+            updateLightbox();
+          }
+        }
+      });
+
+      renderGallery();
+
+      // ---------------------------------------------------------------------
+      // 3. VISITOR NOTES (LOCAL STORAGE LOGBOOK)
+      // ---------------------------------------------------------------------
+      const STORAGE_KEY = 'cliffe_visitor_notes_v1';
+      const DEFAULT_NOTES = [
+        {
+          id: 'n-1',
+          name: 'Maren H.',
+          mood: 'Salt Wind',
+          message: 'Arrived just before rain—the wind carried mist straight over the upper handrail and tasted sharply of kelp.',
+          time: '2 hours ago'
+        },
+        {
+          id: 'n-2',
+          name: 'Tariq S.',
+          mood: 'Golden Hour',
+          message: 'Low sun caught the wet basalt faces while long swells rolled in steady rhythm below.',
+          time: 'Yesterday'
+        },
+        {
+          id: 'n-3',
+          name: 'claire_b',
+          mood: 'Sea Fog',
+          message: 'Couldn’t see the horizon for twenty minutes, only hear the distant foghorn and gulls.',
+          time: '3 days ago'
+        }
+      ];
+
+      function loadNotes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [...DEFAULT_NOTES];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_NOTES];
+        } catch (err) {
+          return [...DEFAULT_NOTES];
+        }
+      }
+
+      function saveNotes(notes) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+        } catch (err) {
+          // Ignore storage quota errors gracefully
+        }
+      }
+
+      let notes = loadNotes();
+      const notesListEl = document.getElementById('notes-list');
+      const notesCountEl = document.getElementById('notes-count');
+
+      function renderNotes() {
+        if (!notesListEl || !notesCountEl) return;
+        notesCountEl.textContent = String(notes.length);
+        notesListEl.innerHTML = notes
+          .map(
+            (n) => `
+          <div class="rounded-3xl border border-white/10 bg-basalt/75 p-5 sm:p-6 transition hover:border-white/20">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="font-medium text-sm text-white">${escapeHtml(n.name)}</span>
+                <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-teal-400/10 text-teal-300 border border-teal-400/20">
+                  ${escapeHtml(n.mood)}
+                </span>
+              </div>
+              <span class="font-mono text-[11px] text-slate-500">${escapeHtml(n.time)}</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(n.message)}</p>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      const noteForm = document.getElementById('note-form');
+      const msgInput = document.getElementById('visitor-message');
+      const charCountEl = document.getElementById('char-count');
+      const formFeedback = document.getElementById('form-feedback');
+
+      msgInput?.addEventListener('input', () => {
+        if (charCountEl) {
+          charCountEl.textContent = `${msgInput.value.length} / 240`;
+        }
+      });
+
+      noteForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('visitor-name');
+        const moodSelect = document.getElementById('visitor-mood');
+
+        const name = (nameInput?.value || '').trim();
+        const mood = moodSelect?.value || 'Salt Wind';
+        const message = (msgInput?.value || '').trim();
+
+        if (!name || !message) {
+          if (formFeedback) formFeedback.textContent = 'Please enter both your name and a short note.';
+          return;
+        }
+
+        const newNote = {
+          id: `n-${Date.now()}`,
+          name,
+          mood,
+          message,
+          time: 'Just now'
+        };
+
+        notes = [newNote, ...notes];
+        saveNotes(notes);
+        renderNotes();
+
+        noteForm.reset();
+        if (charCountEl) charCountEl.textContent = '0 / 240';
+        if (formFeedback) {
+          formFeedback.textContent = 'Pinned to the headland logbook.';
+          setTimeout(() => {
+            if (formFeedback) formFeedback.textContent = '';
+          }, 3000);
+        }
+      });
+
+      document.getElementById('reset-notes-btn')?.addEventListener('click', () => {
+        notes = [...DEFAULT_NOTES];
+        saveNotes(notes);
+        renderNotes();
+        if (formFeedback) {
+          formFeedback.textContent = 'Sample notes restored.';
+          setTimeout(() => {
+            if (formFeedback) formFeedback.textContent = '';
+          }, 2500);
+        }
+      });
+
+      renderNotes();
+
+      // ---------------------------------------------------------------------
+      // 4. PROCEDURAL WIND & SURF AMBIENCE (TONE.JS)
+      // ---------------------------------------------------------------------
+      let audioInitialized = false;
+      let isAudioPlaying = false;
+      let masterGain = null;
+      let windFilter = null;
+      let lfo = null;
+
+      const audioToggleBtn = document.getElementById('audio-toggle');
+      const audioIndicator = document.getElementById('audio-indicator');
+      const audioLabel = document.getElementById('audio-label');
+      const heroSoundStatus = document.getElementById('hero-sound-status');
+
+      async function setupAmbientSound() {
+        if (audioInitialized || typeof Tone === 'undefined') return;
+
+        masterGain = new Tone.Gain(0.001).toDestination();
+
+        // Low-pass filtered pink noise for coastal wind & distant surf wash
+        const noise = new Tone.Noise('pink');
+        windFilter = new Tone.Filter({
+          type: 'lowpass',
+          frequency: 360,
+          rolloff: -24,
+          Q: 1.4
+        });
+
+        // Slow LFO modulating filter cutoff to mimic gusts and waves
+        lfo = new Tone.LFO({
+          frequency: 0.09,
+          min: 190,
+          max: 620
+        });
+
+        lfo.connect(windFilter.frequency);
+        noise.connect(windFilter);
+        windFilter.connect(masterGain);
+
+        noise.start();
+        lfo.start();
+        audioInitialized = true;
+      }
+
+      audioToggleBtn?.addEventListener('click', async () => {
+        try {
+          if (typeof Tone !== 'undefined') {
+            await Tone.start();
+            await setupAmbientSound();
+          }
+
+          isAudioPlaying = !isAudioPlaying;
+
+          if (masterGain && typeof Tone !== 'undefined') {
+            const now = Tone.now();
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.setTargetAtTime(isAudioPlaying ? 0.22 : 0.0001, now, 0.35);
+          }
+
+          audioToggleBtn.setAttribute('aria-pressed', String(isAudioPlaying));
+          if (isAudioPlaying) {
+            audioIndicator?.classList.remove('bg-slate-500');
+            audioIndicator?.classList.add('bg-teal-400', 'animate-pulse');
+            if (audioLabel) audioLabel.textContent = 'Wind & Surf: On';
+            if (heroSoundStatus) {
+              heroSoundStatus.textContent = 'Active • Filtered Coastal Gusts';
+              heroSoundStatus.className = 'text-sm font-medium text-teal-300 mt-0.5';
+            }
+          } else {
+            audioIndicator?.classList.remove('bg-teal-400', 'animate-pulse');
+            audioIndicator?.classList.add('bg-slate-500');
+            if (audioLabel) audioLabel.textContent = 'Wind & Surf: Off';
+            if (heroSoundStatus) {
+              heroSoundStatus.textContent = 'Standby (Click Top Right)';
+              heroSoundStatus.className = 'text-sm font-medium text-slate-300 mt-0.5';
+            }
+          }
+        } catch (err) {
+          if (audioLabel) audioLabel.textContent = 'Audio Unavailable';
+        }
+      });
+
+      // ---------------------------------------------------------------------
+      // 5. SCROLL CHOREOGRAPHY & PARALLAX
+      // ---------------------------------------------------------------------
+      const scrollBar = document.getElementById('scroll-bar');
+      const heroParallax = document.getElementById('hero-parallax');
+
+      function handleScroll() {
+        const scrollTop = window.scrollY || window.pageYOffset || 0;
+        const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+
+        if (scrollBar) {
+          scrollBar.style.width = `${progress}%`;
+        }
+
+        if (heroParallax && scrollTop < window.innerHeight * 1.2) {
+          const offset = scrollTop * 0.22;
+          heroParallax.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.06)`;
+        }
+      }
+
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      handleScroll();
+
+      // IntersectionObserver for smooth reveal transitions
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      );
+
+      document.querySelectorAll('.reveal-item').forEach((el) => observer.observe(el));
+
+      // Helper to escape HTML safely
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+    })();
+  </script>
+</body>
+</html>
